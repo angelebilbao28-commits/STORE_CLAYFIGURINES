@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { fullDeliveryAddress, pesos } from "../utils/format";
+import { calculateBulkDiscount, calculateShippingFee, SHIPPING_OPTIONS } from "../utils/pricing";
 
 const PAYMENT_METHODS = ["GCash", "Cash on Delivery"];
 
@@ -34,6 +35,7 @@ export default function Checkout({
     deliveryAddress: customer?.savedAddress?.deliveryAddress || "",
     postalCode: customer?.savedAddress?.postalCode || "",
     deliveryInstructions: customer?.savedAddress?.deliveryInstructions || "",
+    shippingOption: "Store pickup",
     paymentMethod:
       customer?.paymentPreference === "Cash on Delivery" ? "Cash on Delivery" : "GCash",
     paymentReference: "",
@@ -224,9 +226,15 @@ export default function Checkout({
     );
   }
 
+  const totalItems = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   const vatRate = Number(storeSettings?.vatRate ?? 0.12);
-  const shippingFee = Number(storeSettings?.shippingFee ?? 0);
-  const includedVat = (subtotal * vatRate) / (1 + vatRate);
+  const discount = calculateBulkDiscount(subtotal, totalItems);
+  const { fee: shippingFee, option: selectedShippingLabel } = calculateShippingFee({
+    shippingOption: details.shippingOption,
+  });
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const includedVat = (discountedSubtotal * vatRate) / (1 + vatRate);
+  const finalTotal = discountedSubtotal + shippingFee;
   const gcashName = storeSettings?.gcashAccountName || storeSettings?.organizationName || "MiniLikha Clay Figurines";
   const gcashNumber = storeSettings?.gcashNumber || "Provided at GCash transfer";
   const gcashQrUrl = storeSettings?.gcashQrUrl || null;
@@ -305,6 +313,47 @@ export default function Checkout({
                 required
                 showInstructions
               />
+
+              <div style={{ marginTop: "20px" }}>
+                <h3 style={{ marginBottom: "10px", fontSize: "1rem" }}>Shipping option</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                  {SHIPPING_OPTIONS.map((opt) => {
+                    const selected = details.shippingOption === opt.label;
+                    return (
+                      <label
+                        key={opt.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "12px 16px",
+                          borderRadius: "14px",
+                          border: selected
+                            ? "1.5px solid var(--accent, #e02f76)"
+                            : "1px solid var(--border, #f4afca)",
+                          background: selected ? "#fff0f6" : "#fff",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="shippingOption"
+                          value={opt.label}
+                          checked={selected}
+                          onChange={() => update("shippingOption", opt.label)}
+                          style={{ accentColor: "var(--accent, #e02f76)", width: "18px", height: "18px" }}
+                        />
+                        <div>
+                          <b style={{ display: "block", fontSize: "0.95rem" }}>{opt.label}</b>
+                          <small style={{ color: "var(--muted)" }}>
+                            {opt.eta} · {opt.description}
+                          </small>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
             </>
           )}
 
@@ -354,7 +403,7 @@ export default function Checkout({
                       <br />
                       GCash Number: <b>{gcashNumber}</b>
                       <br />
-                      Amount to Send: <b>{pesos(subtotal + shippingFee)}</b>
+                      Amount to Send: <b>{pesos(finalTotal)}</b>
                     </p>
                     {gcashQrUrl ? (
                       <div style={{ marginTop: "10px", textAlign: "center" }}>
@@ -383,7 +432,7 @@ export default function Checkout({
                   <div className="payment-details">
                     <label>
                       Amount
-                      <input value={pesos(subtotal + shippingFee)} readOnly />
+                      <input value={pesos(finalTotal)} readOnly />
                     </label>
                     <label>
                       Payment Method
@@ -424,7 +473,7 @@ export default function Checkout({
                   <b>Cash on Delivery (COD)</b>
                   <p>
                     Payment is collected in cash upon delivery. Please prepare the exact amount (
-                    <strong>{pesos(subtotal + shippingFee)}</strong>) when our courier arrives.
+                    <strong>{pesos(finalTotal)}</strong>) when our courier arrives.
                   </p>
                 </div>
               )}
@@ -460,6 +509,8 @@ export default function Checkout({
                 <p>
                   <b>Delivery</b>
                   {fullDeliveryAddress(details)}
+                  <br />
+                  Courier: {selectedShippingLabel} ({shippingFee > 0 ? pesos(shippingFee) : "Free"})
                   {details.deliveryInstructions && (
                     <>
                       <br />
@@ -525,13 +576,19 @@ export default function Checkout({
             <span>Included VAT ({Math.round(vatRate * 100)}%)</span>
             <b>{pesos(Math.round(includedVat))}</b>
           </div>
+          {discount > 0 && (
+            <div>
+              <span>20% Bulk Discount (3+ items)</span>
+              <b style={{ color: "#15803d" }}>−{pesos(discount)}</b>
+            </div>
+          )}
           <div>
-            <span>Delivery Fee</span>
-            <b>{shippingFee > 0 ? pesos(shippingFee) : "Complimentary"}</b>
+            <span>Delivery Fee ({selectedShippingLabel})</span>
+            <b>{shippingFee > 0 ? pesos(shippingFee) : "Free"}</b>
           </div>
           <div className="grand-total">
             <span>Total</span>
-            <b>{pesos(subtotal + shippingFee)}</b>
+            <b>{pesos(finalTotal)}</b>
           </div>
           <small>Secure checkout · Made by hand · Wrapped with care</small>
         </aside>

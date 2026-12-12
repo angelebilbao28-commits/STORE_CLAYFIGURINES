@@ -1,10 +1,13 @@
 import SectionHeading from "../components/SectionHeading";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { isPreOrderProduct } from "../utils/charmOptions";
 import { pesos } from "../utils/format";
+import { BULK_DISCOUNT_MIN_ITEMS, calculateBulkDiscount } from "../utils/pricing";
 
 export default function Cart({ onShop, checkout }) {
+  const { customer } = useAuth();
   const { cart, cartCount, subtotal, updateQuantity, removeItem } = useCart();
   const { storeSettings } = useCatalog();
 
@@ -33,8 +36,10 @@ export default function Cart({ onShop, checkout }) {
   });
 
   const vatRate = Number(storeSettings?.vatRate ?? 0.12);
-  const includedVat = (subtotal * vatRate) / (1 + vatRate);
-  const shippingFee = Number(storeSettings?.shippingFee ?? 0);
+  const discount = calculateBulkDiscount(subtotal, cartCount);
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const includedVat = (discountedSubtotal * vatRate) / (1 + vatRate);
+  const grandTotal = discountedSubtotal;
 
   return (
     <main className="cart-page section">
@@ -119,16 +124,22 @@ export default function Cart({ onShop, checkout }) {
           </div>
           <div>
             <span>Delivery Fee</span>
-            <b>{shippingFee > 0 ? pesos(shippingFee) : "Complimentary"}</b>
+            <b>From Free (Select at checkout)</b>
           </div>
           <div>
-            <span>Discount</span>
-            <b>—</b>
+            <span>20% Bulk Discount (3+ items)</span>
+            <b style={discount > 0 ? { color: "#15803d" } : undefined}>
+              {discount > 0 ? `−${pesos(discount)}` : "—"}
+            </b>
           </div>
-          <p>{shippingFee > 0 ? "Standard studio delivery." : "Complimentary delivery applied."}</p>
+          <p>
+            {discount > 0
+              ? "20% bulk order discount applied!"
+              : `Order ${BULK_DISCOUNT_MIN_ITEMS} or more items to get 20% off!`}
+          </p>
           <div className="grand-total">
             <span>Grand Total</span>
-            <b>{pesos(subtotal + shippingFee)}</b>
+            <b>{pesos(grandTotal)}</b>
           </div>
           <button
             className="btn primary wide"

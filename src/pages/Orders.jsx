@@ -171,6 +171,20 @@ export default function Orders({
                 Order Date <b>{formatOrderDate(selectedOrder.createdAt)}</b>
               </span>
               <span>
+                Courier / Shipping Option <b>{selectedOrder.shippingOption || "Store pickup"}</b>
+              </span>
+              <span>
+                Logistics Status <b>{selectedOrder.logisticsStatus || "Order Placed"}</b>
+              </span>
+              <span>
+                Tracking Number <b>{selectedOrder.trackingNumber || "Pending assignment"}</b>
+              </span>
+              {selectedOrder.courierNotes && (
+                <span>
+                  Courier Notes <b>{selectedOrder.courierNotes}</b>
+                </span>
+              )}
+              <span>
                 Delivery Address <b>{fullDeliveryAddress(selectedOrder)}</b>
               </span>
             </div>

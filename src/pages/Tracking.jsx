@@ -107,6 +107,24 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
 
         <div className="track-meta">
           <div>
+            <span>Courier / Shipping Option</span>
+            <b>{order.shippingOption || "Store pickup"}</b>
+          </div>
+          <div>
+            <span>Logistics Status</span>
+            <b>{order.logisticsStatus || "Order Placed"}</b>
+          </div>
+          <div>
+            <span>Tracking Number</span>
+            <b>{order.trackingNumber || "Pending assignment"}</b>
+          </div>
+          {order.courierNotes && (
+            <div>
+              <span>Courier Notes</span>
+              <b>{order.courierNotes}</b>
+            </div>
+          )}
+          <div>
             <span>Delivery Address</span>
             <b>{fullDeliveryAddress(order)}</b>
           </div>
