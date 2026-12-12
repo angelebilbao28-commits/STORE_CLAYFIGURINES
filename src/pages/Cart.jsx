@@ -1,5 +1,4 @@
 import SectionHeading from "../components/SectionHeading";
-import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { isPreOrderProduct } from "../utils/charmOptions";
@@ -7,7 +6,6 @@ import { pesos } from "../utils/format";
 import { BULK_DISCOUNT_MIN_ITEMS, calculateBulkDiscount } from "../utils/pricing";
 
 export default function Cart({ onShop, checkout }) {
-  const { customer } = useAuth();
   const { cart, cartCount, subtotal, updateQuantity, removeItem } = useCart();
   const { storeSettings } = useCatalog();
 
