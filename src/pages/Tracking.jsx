@@ -1,5 +1,15 @@
 import { formatOrderDate, fullDeliveryAddress, pesos } from "../utils/format";
 
+const LOGISTICS_STAGES = [
+  "Order Placed",
+  "Preparing Parcel",
+  "Ready for Pickup",
+  "Picked Up by Courier",
+  "In Transit",
+  "Out for Delivery",
+  "Delivered",
+];
+
 function findHistoryTimestamp(history, keys) {
   if (!Array.isArray(history)) return null;
   for (const entry of history) {
@@ -22,51 +32,32 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
     );
   }
 
-  const normalizedStatus = String(order.status || "").trim().toLowerCase();
-  const isCancelled = normalizedStatus === "cancelled";
-  const mappedStatus =
-    normalizedStatus === "ready for delivery"
-      ? "shipped"
-      : normalizedStatus === "completed"
-        ? "delivered"
-        : normalizedStatus;
-  const statusIndex = [
-    "pending",
-    "confirmed",
-    "processing",
-    "shipped",
-    "delivered",
-  ].indexOf(mappedStatus);
+  const normalizedOrderStatus = String(order.status || "").trim().toLowerCase();
+  const rawLogisticsStatus = String(order.logisticsStatus || "").trim();
+  const isCancelled =
+    normalizedOrderStatus === "cancelled" ||
+    rawLogisticsStatus.toLowerCase() === "cancelled";
+
+  const currentLogisticsStatus = isCancelled
+    ? "Cancelled"
+    : rawLogisticsStatus || "Order Placed";
+
+  const matchedStageIndex = LOGISTICS_STAGES.findIndex(
+    (stage) => stage.toLowerCase() === currentLogisticsStatus.toLowerCase()
+  );
+  const statusIndex = matchedStageIndex >= 0 ? matchedStageIndex : 0;
 
   const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
-
-  const confirmedAt = findHistoryTimestamp(history, ["confirmed"]);
-  const processingAt = findHistoryTimestamp(history, ["processing"]);
-  const shippedAt = findHistoryTimestamp(history, ["shipped", "ready for delivery"]);
-  const deliveredAt = findHistoryTimestamp(history, ["delivered", "completed"]);
   const cancelledAt = findHistoryTimestamp(history, ["cancelled"]) || order.updatedAt;
 
-  const stageLabel = (reached, timestamp) => {
-    if (!reached) return "Awaiting update";
-    if (timestamp) return formatOrderDate(timestamp);
-    if (order.updatedAt) return formatOrderDate(order.updatedAt);
+  const stageLabel = (index) => {
+    if (index === 0) return formatOrderDate(order.createdAt);
+    if (index > statusIndex) return "Awaiting update";
+    if (index === statusIndex && order.updatedAt) return formatOrderDate(order.updatedAt);
     return "Completed";
   };
 
-  const stages = [
-    ["Order Placed", formatOrderDate(order.createdAt)],
-    ["Confirmed", stageLabel(statusIndex >= 1, confirmedAt)],
-    ["Processing", stageLabel(statusIndex >= 2, processingAt)],
-    ["Ready for Delivery", stageLabel(statusIndex >= 3, shippedAt)],
-    ["Completed", stageLabel(statusIndex >= 4, deliveredAt)],
-  ];
-
-  const displayCurrentStatus =
-    normalizedStatus === "shipped"
-      ? "Ready for Delivery"
-      : normalizedStatus === "delivered"
-        ? "Completed"
-        : order.status;
+  const stages = LOGISTICS_STAGES.map((name, index) => [name, stageLabel(index)]);
 
   return (
     <main className="tracking-page section">
@@ -76,7 +67,7 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
         <p>
           {isCancelled
             ? `This order was cancelled on ${formatOrderDate(cancelledAt)}.`
-            : `Your order status is ${displayCurrentStatus.toLowerCase()}.`}
+            : `Your logistics status is ${currentLogisticsStatus.toLowerCase()}.`}
         </p>
       </div>
 
@@ -96,7 +87,7 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
         <div className="current-status">
           <span>{isCancelled ? "CANCELLED" : "NOW"}</span>
           <div>
-            <h3>{displayCurrentStatus}</h3>
+            <h3>{currentLogisticsStatus}</h3>
             <p>
               {isCancelled
                 ? `Order placed ${formatOrderDate(order.createdAt)} · Cancelled on ${formatOrderDate(cancelledAt)}.`
@@ -112,7 +103,7 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
           </div>
           <div>
             <span>Logistics Status</span>
-            <b>{order.logisticsStatus || "Order Placed"}</b>
+            <b>{currentLogisticsStatus}</b>
           </div>
           <div>
             <span>Tracking Number</span>

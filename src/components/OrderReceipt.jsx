@@ -12,7 +12,11 @@ export default function OrderReceipt({ receipt }) {
 
   if (!receipt) return null;
 
-  const statusKey = String(receipt.status || "Pending").toLowerCase().replace(/\s+/g, "-");
+  const logisticsStatus =
+    String(receipt.status || "").trim().toLowerCase() === "cancelled"
+      ? "Cancelled"
+      : String(receipt.logisticsStatus || "Order Placed").trim() || "Order Placed";
+  const statusKey = logisticsStatus.toLowerCase().replace(/\s+/g, "-");
   const receiptNumber = receipt.receiptNumber || `RCP-${receipt.number}`;
   const storeName = receipt.store?.name || storeSettings?.organizationName || "Clay Figurines";
   const brandLogo = storeSettings?.logoUrl || logo;
@@ -51,7 +55,7 @@ export default function OrderReceipt({ receipt }) {
         <div className="receipt-badge-col">
           <span className="receipt-kicker">OFFICIAL RECEIPT · {receiptNumber}</span>
           <strong className="receipt-number">Order #{receipt.number}</strong>
-          <span className={`order-status status-${statusKey}`}>{receipt.status}</span>
+          <span className={`order-status status-${statusKey}`}>{logisticsStatus}</span>
         </div>
       </div>
 

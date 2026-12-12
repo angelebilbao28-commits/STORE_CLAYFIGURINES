@@ -409,7 +409,7 @@ function Storefront() {
               order={
                 savedOrders.find(
                   (order) => order.number === selectedOrderNumber
-                ) || latestOrder
+                ) || latestOrder || savedOrders[0]
               }
               go={go}
               refreshing={ordersLoading}

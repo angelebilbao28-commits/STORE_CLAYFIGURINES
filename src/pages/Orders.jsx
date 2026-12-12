@@ -6,43 +6,41 @@ import SectionHeading from "../components/SectionHeading";
 import { useAuth } from "../context/AuthContext";
 import { formatOrderDate, fullDeliveryAddress, pesos } from "../utils/format";
 
-const displayOrderStatus = (status) => {
-  const s = String(status || "Pending").trim().toLowerCase();
-  if (s === "shipped" || s === "ready for delivery") return "Ready for Delivery";
-  if (s === "delivered" || s === "completed") return "Completed";
-  if (!status) return "Pending";
-  return s.replace(/\b\w/g, (ch) => ch.toUpperCase());
+const LOGISTICS_TABS = [
+  "All",
+  "Order Placed",
+  "Preparing Parcel",
+  "Ready for Pickup",
+  "Picked Up by Courier",
+  "In Transit",
+  "Out for Delivery",
+  "Delivered",
+  "Cancelled",
+];
+
+const getOrderLogisticsStatus = (order) => {
+  if (String(order?.status || "").trim().toLowerCase() === "cancelled") {
+    return "Cancelled";
+  }
+  const raw = String(order?.logisticsStatus || "").trim();
+  return raw || "Order Placed";
 };
 
-const matchesTab = (orderStatus, tab) => {
+const matchesTab = (order, tab) => {
   if (tab === "All") return true;
-  const s = String(orderStatus || "").trim().toLowerCase();
-  if (tab === "Ready for Delivery" || tab === "Shipped") {
-    return s === "shipped" || s === "ready for delivery";
-  }
-  if (tab === "Completed" || tab === "Delivered") {
-    return s === "delivered" || s === "completed";
-  }
-  return s === tab.toLowerCase();
+  return getOrderLogisticsStatus(order).toLowerCase() === tab.toLowerCase();
 };
 
-const isCancellable = (status) => {
-  const s = String(status || "").trim().toLowerCase();
+const isCancellable = (order) => {
+  const s = String(order?.status || "").trim().toLowerCase();
+  const log = getOrderLogisticsStatus(order).toLowerCase();
+  if (s === "cancelled" || log === "cancelled" || log === "delivered") return false;
+  if (["picked up by courier", "in transit", "out for delivery"].includes(log)) return false;
   return s === "pending" || s === "confirmed" || s === "processing";
 };
 
-const statusClass = (status) =>
-  `order-status status-${String(status || "pending").toLowerCase().replace(/\s+/g, "-")}`;
-
-const TABS = [
-  "All",
-  "Pending",
-  "Confirmed",
-  "Processing",
-  "Ready for Delivery",
-  "Completed",
-  "Cancelled",
-];
+const statusClass = (logisticsStatus) =>
+  `order-status status-${String(logisticsStatus || "Order Placed").toLowerCase().replace(/\s+/g, "-")}`;
 
 export default function Orders({
   detail,
@@ -62,7 +60,7 @@ export default function Orders({
   const [cancelError, setCancelError] = useState("");
 
   const handleCancel = async (order) => {
-    if (!onCancelOrder || !isCancellable(order.status) || cancellingNumber) return;
+    if (!onCancelOrder || !isCancellable(order) || cancellingNumber) return;
     if (!window.confirm(`Cancel order #${order.number}? Any reserved stock will be restored immediately.`)) {
       return;
     }
@@ -103,7 +101,8 @@ export default function Orders({
     orders.find((order) => order.number === selectedOrderNumber) || orders[0];
 
   if (detail && selectedOrder) {
-    const canCancel = isCancellable(selectedOrder.status);
+    const canCancel = isCancellable(selectedOrder);
+    const detailLogisticsStatus = getOrderLogisticsStatus(selectedOrder);
     return (
       <main className="orders-page section">
         <div className="no-print">
@@ -117,8 +116,8 @@ export default function Orders({
               <h1>#{selectedOrder.number}</h1>
               <p>Placed {formatOrderDate(selectedOrder.createdAt)}</p>
             </div>
-            <span className={statusClass(selectedOrder.status)}>
-              {displayOrderStatus(selectedOrder.status)}
+            <span className={statusClass(detailLogisticsStatus)}>
+              {detailLogisticsStatus}
             </span>
           </div>
 
@@ -201,7 +200,13 @@ export default function Orders({
           />
 
           <div className="order-detail-actions">
-            <button className="btn primary" onClick={() => go("tracking")}>
+            <button
+              className="btn primary"
+              onClick={() => {
+                selectOrder(selectedOrder.number);
+                go("tracking");
+              }}
+            >
               Track Order
             </button>
             <button
@@ -239,7 +244,7 @@ export default function Orders({
     );
   }
 
-  const visibleOrders = orders.filter((order) => matchesTab(order.status, activeTab));
+  const visibleOrders = orders.filter((order) => matchesTab(order, activeTab));
 
   return (
     <main className="orders-page section">
@@ -264,7 +269,7 @@ export default function Orders({
         )}
 
         <div className="order-tabs">
-          {TABS.map((tab) => (
+          {LOGISTICS_TABS.map((tab) => (
             <button
               className={activeTab === tab ? "active" : ""}
               onClick={() => setActiveTab(tab)}
@@ -274,7 +279,7 @@ export default function Orders({
               <span>
                 {tab === "All"
                   ? orders.length
-                  : orders.filter((order) => matchesTab(order.status, tab)).length}
+                  : orders.filter((order) => matchesTab(order, tab)).length}
               </span>
             </button>
           ))}
@@ -284,7 +289,8 @@ export default function Orders({
           <div className="orders-list">
             {visibleOrders.map((order) => {
               const productCount = new Set(order.items.map((item) => item.id)).size;
-              const canCancel = isCancellable(order.status);
+              const canCancel = isCancellable(order);
+              const orderLogisticsStatus = getOrderLogisticsStatus(order);
               return (
                 <div className="order-card" key={order.number}>
                   <div className="order-top">
@@ -296,8 +302,8 @@ export default function Orders({
                       <small>Date</small>
                       <b>{formatOrderDate(order.createdAt)}</b>
                     </span>
-                    <span className={statusClass(order.status)}>
-                      {displayOrderStatus(order.status)}
+                    <span className={statusClass(orderLogisticsStatus)}>
+                      {orderLogisticsStatus}
                     </span>
                   </div>
 
@@ -335,6 +341,15 @@ export default function Orders({
                     </div>
 
                     <div className="order-card-actions">
+                      <button
+                        className="btn secondary"
+                        onClick={() => {
+                          selectOrder(order.number);
+                          go("tracking");
+                        }}
+                      >
+                        Track Order
+                      </button>
                       <button
                         className="btn secondary"
                         onClick={() => {

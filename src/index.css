@@ -707,7 +707,7 @@ textarea { min-height: 80px; resize: vertical; }
 .tracking-card { margin: 45px 0 25px; padding: 45px; border: 1px solid var(--soft); border-radius: 26px; background: white; box-shadow: var(--shadow-soft); }
 .progress-line { display: flex; justify-content: space-between; position: relative; }
 .progress-line:before { content: ""; position: absolute; top: 18px; left: 5%; right: 5%; border-top: 2px solid var(--soft); }
-.progress-line > div { position: relative; width: 20%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+.progress-line > div { position: relative; flex: 1; min-width: 0; padding: 0 4px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
 .progress-line > div > span { width: 38px; height: 38px; display: grid; place-items: center; background: white; border: 2px solid var(--soft); border-radius: 50%; font-size: 12px; }
 .progress-line .complete > span { background: var(--btn-chrome); color: white; border-color: transparent; box-shadow: 0 4px 12px rgba(233, 88, 131, 0.25); }
 .progress-line b { font-size: 12px; }
@@ -743,10 +743,11 @@ textarea { min-height: 80px; resize: vertical; }
 .order-top small, .order-product small { color: var(--muted); }
 .processing { margin-left: auto; background: #fff2d9; color: #9b6706; }
 .order-status { margin-left: auto; padding: 7px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; }
-.status-pending { background: #fff2d9; color: #9b6706; }
-.status-confirmed { background: #edf1ff; color: #5266a8; }
-.status-processing { background: var(--light); color: #d45a79; }
-.status-shipped, .status-ready-for-delivery { background: #e9f4ff; color: #2673a5; }
+.status-pending, .status-order-placed { background: #fff2d9; color: #9b6706; }
+.status-confirmed, .status-preparing-parcel { background: #edf1ff; color: #5266a8; }
+.status-processing, .status-ready-for-pickup { background: var(--light); color: #d45a79; }
+.status-picked-up-by-courier, .status-in-transit { background: #f3ecff; color: #6b3fa0; }
+.status-shipped, .status-ready-for-delivery, .status-out-for-delivery { background: #e9f4ff; color: #2673a5; }
 .status-delivered, .status-completed { background: #eaf8f0; color: #238153; }
 .status-cancelled { background: #f2eeee; color: #796a6f; }
 .order-product { display: flex; align-items: center; gap: 18px; padding-top: 20px; }
