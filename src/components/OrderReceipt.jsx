@@ -140,8 +140,12 @@ export default function OrderReceipt({ receipt }) {
 
       <div className="receipt-totals">
         <div>
-          <span>Subtotal</span>
+          <span>Product price</span>
           <b>{pesosReceipt(receipt.subtotal)}</b>
+        </div>
+        <div>
+          <span>Included VAT ({Math.round(vatRate * 100)}%)</span>
+          <b>{pesosReceipt(taxAmount)}</b>
         </div>
         <div>
           <span>Shipping</span>
@@ -152,8 +156,12 @@ export default function OrderReceipt({ receipt }) {
           <b>{pesosReceipt(receipt.discount)}</b>
         </div>
         <div className="receipt-grand-total">
-          <span>TOTAL</span>
+          <span>Customer pays</span>
           <strong>{pesosReceipt(receipt.total)}</strong>
+        </div>
+        <div>
+          <span>Sales excluding VAT</span>
+          <b>{pesosReceipt(Math.max(0, vatableAmount - taxAmount))}</b>
         </div>
       </div>
 

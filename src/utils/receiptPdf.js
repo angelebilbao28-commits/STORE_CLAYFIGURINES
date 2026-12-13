@@ -308,7 +308,11 @@ export async function downloadReceiptPdf(receipt) {
     });
   };
 
-  drawTotalRow("Subtotal", receipt.subtotal, y);
+  const salesExcludingVat = Math.max(0, vatableAmount - taxAmount);
+
+  drawTotalRow("Product price", receipt.subtotal, y);
+  y += 6.5;
+  drawTotalRow(`Included VAT (${Math.round(vatRate * 100)}%)`, taxAmount, y);
   y += 6.5;
   drawTotalRow("Shipping", receipt.shipping, y);
   y += 6.5;
@@ -320,7 +324,9 @@ export async function downloadReceiptPdf(receipt) {
   doc.setDrawColor(...COLORS.accent);
   doc.setLineWidth(0.35);
   doc.roundedRect(totalsX, y, totalsBoxWidth, 11, 2.5, 2.5, "S");
-  drawTotalRow("TOTAL", receipt.total, y + 7.2, true);
+  drawTotalRow("Customer pays", receipt.total, y + 7.2, true);
+  y += 15;
+  drawTotalRow("Sales excluding VAT", salesExcludingVat, y);
 
   // Thank you footer
   const footerY = Math.min(pageHeight - 18, Math.max(y + 24, pageHeight - 26));

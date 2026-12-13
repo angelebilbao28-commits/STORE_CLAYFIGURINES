@@ -572,6 +572,14 @@ export default function Checkout({
               <b>{pesos(item.price * item.quantity)}</b>
             </div>
           ))}
+          <div>
+            <span>Product price</span>
+            <b>{pesos(subtotal)}</b>
+          </div>
+          <div>
+            <span>Included VAT ({Math.round(vatRate * 100)}%)</span>
+            <b>{pesos(includedVat)}</b>
+          </div>
           {discount > 0 && (
             <div>
               <span>20% Bulk Discount (3+ items)</span>
@@ -583,8 +591,12 @@ export default function Checkout({
             <b>{shippingFee > 0 ? pesos(shippingFee) : "Free"}</b>
           </div>
           <div className="grand-total">
-            <span>Total</span>
+            <span>Customer pays</span>
             <b>{pesos(finalTotal)}</b>
+          </div>
+          <div>
+            <span>Sales excluding VAT</span>
+            <b>{pesos(Math.max(0, discountedSubtotal - includedVat))}</b>
           </div>
           <small>Secure checkout · Made by hand · Wrapped with care</small>
         </aside>
