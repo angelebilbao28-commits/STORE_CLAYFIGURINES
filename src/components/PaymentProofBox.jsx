@@ -8,6 +8,7 @@ const PAYMENT_STATUS_LABELS = {
   paid: "Paid / Approved",
   verified: "Paid / Approved",
   rejected: "Rejected",
+  refunded: "Refunded",
 };
 
 export function formatPaymentStatus(status) {

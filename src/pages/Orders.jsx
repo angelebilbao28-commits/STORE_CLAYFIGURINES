@@ -89,7 +89,15 @@ export default function Orders({
 
   const handleCancel = async (order) => {
     if (!onCancelOrder || !isCancellable(order) || cancellingNumber) return;
-    if (!window.confirm(`Cancel order #${order.number}? Any reserved stock will be restored immediately.`)) {
+    const isOnlinePaid =
+      order.paymentMethod !== "Cash on Delivery" &&
+      ["pending_verification", "approved", "paid", "verified"].includes(
+        String(order.paymentStatus || "").toLowerCase()
+      );
+    const confirmMsg = isOnlinePaid
+      ? `Cancel order #${order.number}? Reserved stock will be restored and your ${order.paymentMethod} payment (${pesos(order.total)}) will be refunded.`
+      : `Cancel order #${order.number}? Any reserved stock will be restored immediately.`;
+    if (!window.confirm(confirmMsg)) {
       return;
     }
     setCancellingNumber(order.number);
@@ -157,6 +165,9 @@ export default function Orders({
           {String(selectedOrder.status).toLowerCase() === "cancelled" && (
             <p className="inline-notice" style={{ marginBottom: "18px" }}>
               This order was cancelled on {formatOrderDate(selectedOrder.updatedAt || selectedOrder.createdAt)}. Any reserved inventory has been restored.
+              {String(selectedOrder.paymentStatus || "").toLowerCase() === "refunded"
+                ? ` Your ${selectedOrder.paymentMethod} payment (${pesos(selectedOrder.total)}) has been marked as refunded.`
+                : ""}
             </p>
           )}
 
