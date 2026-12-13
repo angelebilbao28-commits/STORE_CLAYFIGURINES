@@ -122,7 +122,7 @@ function Storefront() {
     void reloadOrders({ silent: false });
   }, [customer, reloadOrders]);
 
-  // Detect new orders and logistics status changes for customer notifications
+  // Detect new orders, order status updates, and logistics status updates separately
   useEffect(() => {
     if (!customer?.id || !rawOrders.length) return;
     const seenKey = `minilikha_store_seen_orders_${customer.id}`;
@@ -135,36 +135,69 @@ function Storefront() {
       seenMap = null;
     }
 
+    const formatOrderLabel = (raw) => {
+      const s = String(raw || "Pending").trim().toLowerCase();
+      if (s === "shipped" || s === "ready for delivery") return "Ready for Delivery";
+      if (s === "delivered" || s === "completed") return "Completed";
+      if (!raw) return "Pending";
+      return s.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    };
+
     const nextMap = {};
     const newEntries = [];
 
     for (const order of rawOrders) {
-      const statusLabel =
+      const orderStatusLabel = formatOrderLabel(order?.status);
+      const logisticsLabel =
         String(order?.status || "").trim().toLowerCase() === "cancelled"
           ? "Cancelled"
           : String(order?.logisticsStatus || "Order Placed").trim() || "Order Placed";
-      nextMap[order.number] = statusLabel;
+
+      nextMap[order.number] = {
+        orderStatus: orderStatusLabel,
+        logisticsStatus: logisticsLabel,
+      };
 
       if (seenMap !== null) {
         const prev = seenMap[order.number];
+        const prevOrderStatus =
+          typeof prev === "object" && prev !== null ? prev.orderStatus : undefined;
+        const prevLogisticsStatus =
+          typeof prev === "object" && prev !== null ? prev.logisticsStatus : prev;
+
         if (prev === undefined) {
           newEntries.push({
             id: `order-${order.number}-${Date.now()}`,
+            category: "order",
             orderNumber: order.number,
             title: `New Order #${order.number}`,
-            message: `Order placed · Status: ${statusLabel}`,
+            message: `Order status: ${orderStatusLabel} · Logistics: ${logisticsLabel}`,
             createdAt: order.createdAt || new Date().toISOString(),
             read: false,
           });
-        } else if (prev !== statusLabel) {
-          newEntries.push({
-            id: `logistics-${order.number}-${statusLabel}-${Date.now()}`,
-            orderNumber: order.number,
-            title: `Logistics Update · #${order.number}`,
-            message: `Your order is now "${statusLabel}".`,
-            createdAt: new Date().toISOString(),
-            read: false,
-          });
+        } else {
+          if (prevOrderStatus !== undefined && prevOrderStatus !== orderStatusLabel) {
+            newEntries.push({
+              id: `order-status-${order.number}-${orderStatusLabel}-${Date.now()}`,
+              category: "order",
+              orderNumber: order.number,
+              title: `Order Status · #${order.number}`,
+              message: `Order status updated to "${orderStatusLabel}".`,
+              createdAt: new Date().toISOString(),
+              read: false,
+            });
+          }
+          if (prevLogisticsStatus !== undefined && prevLogisticsStatus !== logisticsLabel) {
+            newEntries.push({
+              id: `logistics-${order.number}-${logisticsLabel}-${Date.now()}`,
+              category: "logistics",
+              orderNumber: order.number,
+              title: `Logistics Status · #${order.number}`,
+              message: `Logistics status updated to "${logisticsLabel}".`,
+              createdAt: new Date().toISOString(),
+              read: false,
+            });
+          }
         }
       }
     }
@@ -177,7 +210,7 @@ function Storefront() {
 
     if (newEntries.length) {
       setNotifications((prev) => {
-        const merged = [...newEntries, ...prev].slice(0, 30);
+        const merged = [...newEntries, ...prev].slice(0, 40);
         try {
           localStorage.setItem(notifKey, JSON.stringify(merged));
         } catch {
@@ -374,7 +407,7 @@ function Storefront() {
       });
       if (notif?.orderNumber) {
         setSelectedOrderNumber(notif.orderNumber);
-        go("tracking");
+        go(notif.category === "order" ? "order-detail" : "tracking");
       }
     },
     [customer?.id, go]

@@ -1016,3 +1016,9 @@ footer button:hover { color: var(--accent-deep); }
 .order-filter-group:last-of-type { margin-bottom: 24px; }
 .order-filter-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
 .order-filter-group .order-tabs { margin-bottom: 0; }
+
+.notif-tabs { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--soft); background: #fff; }
+.notif-tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px; border-radius: 999px; border: 1px solid var(--soft); background: #fff; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.notif-tabs button.active { background: var(--btn-chrome); border-color: transparent; color: #fff; }
+.notif-tabs button span { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--light); color: var(--accent-deep); font-size: 10px; display: grid; place-items: center; }
+.notif-tabs button.active span { background: rgba(255, 255, 255, 0.28); color: #fff; }

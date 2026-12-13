@@ -25,6 +25,7 @@ export default function Header({
   const { customer } = useAuth();
   const [avatarBroken, setAvatarBroken] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifTab, setNotifTab] = useState("all");
   const notifRef = useRef(null);
 
   useEffect(() => {
@@ -123,38 +124,71 @@ export default function Header({
                       </button>
                     )}
                   </div>
-                  <div className="notif-list">
-                    {notifications.length ? (
-                      notifications.map((item) => (
+                  <div className="notif-tabs">
+                    {[
+                      ["all", "All"],
+                      ["order", "Order Status"],
+                      ["logistics", "Logistics Status"],
+                    ].map(([key, label]) => {
+                      const tabCount =
+                        key === "all"
+                          ? notifications.filter((n) => !n.read).length
+                          : notifications.filter(
+                              (n) => !n.read && (n.category || "logistics") === key
+                            ).length;
+                      return (
                         <button
                           type="button"
-                          key={item.id}
-                          className={item.read ? "notif-item" : "notif-item unread"}
-                          onClick={() => {
-                            setNotifOpen(false);
-                            onSelectNotification?.(item);
-                          }}
+                          key={key}
+                          className={notifTab === key ? "active" : ""}
+                          onClick={() => setNotifTab(key)}
                         >
-                          <span className="notif-dot" aria-hidden="true" />
-                          <div>
-                            <b>{item.title}</b>
-                            <p>{item.message}</p>
-                            <small>
-                              {new Date(item.createdAt).toLocaleString("en-PH", {
-                                month: "short",
-                                day: "numeric",
-                                hour: "numeric",
-                                minute: "2-digit",
-                              })}
-                            </small>
-                          </div>
+                          {label}
+                          {tabCount > 0 && <span>{tabCount}</span>}
                         </button>
-                      ))
-                    ) : (
-                      <div className="notif-empty">
-                        No notifications yet. Order &amp; logistics updates will appear here.
-                      </div>
-                    )}
+                      );
+                    })}
+                  </div>
+                  <div className="notif-list">
+                    {(() => {
+                      const shownNotifs =
+                        notifTab === "all"
+                          ? notifications
+                          : notifications.filter(
+                              (n) => (n.category || "logistics") === notifTab
+                            );
+                      return shownNotifs.length ? (
+                        shownNotifs.map((item) => (
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={item.read ? "notif-item" : "notif-item unread"}
+                            onClick={() => {
+                              setNotifOpen(false);
+                              onSelectNotification?.(item);
+                            }}
+                          >
+                            <span className="notif-dot" aria-hidden="true" />
+                            <div>
+                              <b>{item.title}</b>
+                              <p>{item.message}</p>
+                              <small>
+                                {new Date(item.createdAt).toLocaleString("en-PH", {
+                                  month: "short",
+                                  day: "numeric",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
+                              </small>
+                            </div>
+                          </button>
+                        ))
+                      ) : (
+                        <div className="notif-empty">
+                          No {notifTab === "all" ? "" : notifTab === "order" ? "order status " : "logistics status "}notifications yet.
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}
