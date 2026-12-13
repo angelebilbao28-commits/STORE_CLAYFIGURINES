@@ -21,8 +21,9 @@ export default function OrderReceipt({ receipt }) {
   const storeName = receipt.store?.name || storeSettings?.organizationName || "Clay Figurines";
   const brandLogo = storeSettings?.logoUrl || logo;
   const vatRate = Number(receipt.vatRate ?? 0.12);
+  const vatableAmount = Math.max(0, Number(receipt.subtotal || 0) - Number(receipt.discount || 0));
   const taxAmount = Number(
-    receipt.taxAmount ?? ((Number(receipt.subtotal || 0) * vatRate) / (1 + vatRate))
+    receipt.taxAmount ?? ((vatableAmount * vatRate) / (1 + vatRate))
   );
   const paymentStatusLabel = formatPaymentStatus(receipt.paymentStatus);
   const showPaymentRef =
