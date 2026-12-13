@@ -167,7 +167,9 @@ export default function ProductCard({ product, onOpen, addToCart }) {
               ? outOfStock
                 ? "0 Pre-Order Slots"
                 : `${product.stockQuantity} Pre-Order Slots`
-              : product.status}
+              : outOfStock
+                ? "Out of Stock"
+                : `${product.stockQuantity} left`}
           </span>
         </div>
         {addToCart && (

@@ -127,8 +127,10 @@ export default function ProductDetail({ product, addToCart, goCart }) {
             {preOrder
               ? outOfStock
                 ? "0 Pre-Order Slots"
-                : "Pre-Order Slots"
-              : product.status}
+                : `${product.stockQuantity} Pre-Order Slots`
+              : outOfStock
+                ? "Out of Stock"
+                : `${product.stockQuantity} left`}
           </span>
           <p className="detail-description">{product.description}</p>
 
@@ -316,7 +318,7 @@ export default function ProductDetail({ product, addToCart, goCart }) {
                 <small style={{ marginLeft: "10px", color: "var(--muted)" }}>
                   {preOrder
                     ? `${product.stockQuantity} pre-order slots`
-                    : `${product.stockQuantity} in stock`}
+                    : `${product.stockQuantity} left`}
                 </small>
               )}
             </div>
