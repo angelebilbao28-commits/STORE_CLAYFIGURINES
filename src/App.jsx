@@ -45,6 +45,7 @@ function Storefront() {
   const [rawOrders, setRawOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [latestOrder, setLatestOrder] = useState(null);
+  const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     if (!products.length) return;
@@ -98,7 +99,20 @@ function Storefront() {
     [customer, showToast]
   );
 
-  // Load orders on login and auto-refresh on focus or order-related pages
+  // Load notifications & orders on login and auto-refresh on focus or background interval
+  useEffect(() => {
+    if (!customer?.id) {
+      setNotifications([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`minilikha_store_notifs_${customer.id}`);
+      setNotifications(raw ? JSON.parse(raw) : []);
+    } catch {
+      setNotifications([]);
+    }
+  }, [customer?.id]);
+
   useEffect(() => {
     if (!customer) {
       setRawOrders([]);
@@ -108,8 +122,80 @@ function Storefront() {
     void reloadOrders({ silent: false });
     const onFocus = () => void reloadOrders({ silent: true });
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    const globalTimer = window.setInterval(() => {
+      void reloadOrders({ silent: true });
+    }, 20000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(globalTimer);
+    };
   }, [customer, reloadOrders]);
+
+  // Detect new orders and logistics status changes for customer notifications
+  useEffect(() => {
+    if (!customer?.id || !rawOrders.length) return;
+    const seenKey = `minilikha_store_seen_orders_${customer.id}`;
+    const notifKey = `minilikha_store_notifs_${customer.id}`;
+    let seenMap = null;
+    try {
+      const rawSeen = localStorage.getItem(seenKey);
+      seenMap = rawSeen ? JSON.parse(rawSeen) : null;
+    } catch {
+      seenMap = null;
+    }
+
+    const nextMap = {};
+    const newEntries = [];
+
+    for (const order of rawOrders) {
+      const statusLabel =
+        String(order?.status || "").trim().toLowerCase() === "cancelled"
+          ? "Cancelled"
+          : String(order?.logisticsStatus || "Order Placed").trim() || "Order Placed";
+      nextMap[order.number] = statusLabel;
+
+      if (seenMap !== null) {
+        const prev = seenMap[order.number];
+        if (prev === undefined) {
+          newEntries.push({
+            id: `order-${order.number}-${Date.now()}`,
+            orderNumber: order.number,
+            title: `New Order #${order.number}`,
+            message: `Order placed · Status: ${statusLabel}`,
+            createdAt: order.createdAt || new Date().toISOString(),
+            read: false,
+          });
+        } else if (prev !== statusLabel) {
+          newEntries.push({
+            id: `logistics-${order.number}-${statusLabel}-${Date.now()}`,
+            orderNumber: order.number,
+            title: `Logistics Update · #${order.number}`,
+            message: `Your order is now "${statusLabel}".`,
+            createdAt: new Date().toISOString(),
+            read: false,
+          });
+        }
+      }
+    }
+
+    try {
+      localStorage.setItem(seenKey, JSON.stringify(nextMap));
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (newEntries.length) {
+      setNotifications((prev) => {
+        const merged = [...newEntries, ...prev].slice(0, 30);
+        try {
+          localStorage.setItem(notifKey, JSON.stringify(merged));
+        } catch {
+          // Ignore storage errors
+        }
+        return merged;
+      });
+    }
+  }, [customer?.id, rawOrders]);
 
   useEffect(() => {
     if (!customer) return;
@@ -265,6 +351,48 @@ function Storefront() {
     [handleOrderUpdated, reloadCatalog, showToast]
   );
 
+  const unreadNotificationCount = useMemo(
+    () => notifications.filter((item) => !item.read).length,
+    [notifications]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => {
+      const next = prev.map((item) => ({ ...item, read: true }));
+      if (customer?.id) {
+        try {
+          localStorage.setItem(`minilikha_store_notifs_${customer.id}`, JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      return next;
+    });
+  }, [customer?.id]);
+
+  const handleSelectNotification = useCallback(
+    (notif) => {
+      setNotifications((prev) => {
+        const next = prev.map((item) =>
+          item.id === notif.id ? { ...item, read: true } : item
+        );
+        if (customer?.id) {
+          try {
+            localStorage.setItem(`minilikha_store_notifs_${customer.id}`, JSON.stringify(next));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return next;
+      });
+      if (notif?.orderNumber) {
+        setSelectedOrderNumber(notif.orderNumber);
+        go("tracking");
+      }
+    },
+    [customer?.id, go]
+  );
+
   const isCatalogPage = ["home", "shop", "detail"].includes(page);
 
   return (
@@ -275,6 +403,10 @@ function Storefront() {
         storeSettings={storeSettings}
         count={cartCount}
         signedIn={signedIn}
+        notifications={notifications}
+        unreadCount={unreadNotificationCount}
+        onSelectNotification={handleSelectNotification}
+        onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
         onGo={go}
         onOpenShop={(cat, sort) => openShop(cat, sort, false)}
         onOpenNewArrivals={openNewArrivals}

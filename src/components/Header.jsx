@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "../assets/minilikha-logo.png";
 import { useAuth } from "../context/AuthContext";
 import Icon from "./Icon";
@@ -9,6 +9,10 @@ export default function Header({
   storeSettings,
   count,
   signedIn,
+  notifications = [],
+  unreadCount = 0,
+  onSelectNotification,
+  onMarkAllNotificationsRead,
   onGo,
   onOpenShop,
   onOpenNewArrivals,
@@ -20,10 +24,23 @@ export default function Header({
 }) {
   const { customer } = useAuth();
   const [avatarBroken, setAvatarBroken] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef(null);
 
   useEffect(() => {
     setAvatarBroken(false);
   }, [customer?.avatarUrl]);
+
+  useEffect(() => {
+    if (!notifOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [notifOpen]);
 
   const brandLogo = storeSettings?.logoUrl || logo;
   const orgName = storeSettings?.organizationName || "CLAY FIGURINES";
@@ -83,6 +100,66 @@ export default function Header({
           <button aria-label="Search" onClick={onSearch}>
             <Icon name="search" />
           </button>
+          {signedIn && (
+            <div className="notif-wrap" ref={notifRef}>
+              <button
+                type="button"
+                className="notif-btn"
+                aria-label="Notifications"
+                onClick={() => setNotifOpen((open) => !open)}
+              >
+                <Icon name="bell" />
+                {unreadCount > 0 && (
+                  <span className="notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="notif-dropdown" role="dialog" aria-label="Notifications">
+                  <div className="notif-head">
+                    <strong>Notifications</strong>
+                    {unreadCount > 0 && onMarkAllNotificationsRead && (
+                      <button type="button" onClick={onMarkAllNotificationsRead}>
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="notif-list">
+                    {notifications.length ? (
+                      notifications.map((item) => (
+                        <button
+                          type="button"
+                          key={item.id}
+                          className={item.read ? "notif-item" : "notif-item unread"}
+                          onClick={() => {
+                            setNotifOpen(false);
+                            onSelectNotification?.(item);
+                          }}
+                        >
+                          <span className="notif-dot" aria-hidden="true" />
+                          <div>
+                            <b>{item.title}</b>
+                            <p>{item.message}</p>
+                            <small>
+                              {new Date(item.createdAt).toLocaleString("en-PH", {
+                                month: "short",
+                                day: "numeric",
+                                hour: "numeric",
+                                minute: "2-digit",
+                              })}
+                            </small>
+                          </div>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="notif-empty">
+                        No notifications yet. Order &amp; logistics updates will appear here.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <button
             className="cart-button"
             aria-label="Cart"
