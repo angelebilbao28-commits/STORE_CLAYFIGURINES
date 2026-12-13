@@ -1011,3 +1011,8 @@ footer button:hover { color: var(--accent-deep); }
 .notif-item p { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.35; }
 .notif-item small { font-size: 10px; color: var(--muted); }
 .notif-empty { padding: 22px 16px; text-align: center; font-size: 12px; color: var(--muted); }
+
+.order-filter-group { margin-bottom: 14px; }
+.order-filter-group:last-of-type { margin-bottom: 24px; }
+.order-filter-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.order-filter-group .order-tabs { margin-bottom: 0; }

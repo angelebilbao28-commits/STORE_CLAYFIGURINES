@@ -6,6 +6,16 @@ import SectionHeading from "../components/SectionHeading";
 import { useAuth } from "../context/AuthContext";
 import { formatOrderDate, fullDeliveryAddress, pesos } from "../utils/format";
 
+const ORDER_STATUS_TABS = [
+  "All",
+  "Pending",
+  "Confirmed",
+  "Processing",
+  "Ready for Delivery",
+  "Completed",
+  "Cancelled",
+];
+
 const LOGISTICS_TABS = [
   "All",
   "Order Placed",
@@ -34,7 +44,12 @@ const getOrderLogisticsStatus = (order) => {
   return raw || "Order Placed";
 };
 
-const matchesTab = (order, tab) => {
+const matchesOrderStatusTab = (order, tab) => {
+  if (tab === "All") return true;
+  return displayOrderStatus(order?.status).toLowerCase() === tab.toLowerCase();
+};
+
+const matchesLogisticsTab = (order, tab) => {
   if (tab === "All") return true;
   return getOrderLogisticsStatus(order).toLowerCase() === tab.toLowerCase();
 };
@@ -62,7 +77,8 @@ export default function Orders({
   onRefresh,
 }) {
   const { signedIn } = useAuth();
-  const [activeTab, setActiveTab] = useState("All");
+  const [activeOrderTab, setActiveOrderTab] = useState("All");
+  const [activeLogisticsTab, setActiveLogisticsTab] = useState("All");
   const [receiptOrder, setReceiptOrder] = useState(null);
   const [cancellingNumber, setCancellingNumber] = useState("");
   const [cancelError, setCancelError] = useState("");
@@ -257,7 +273,11 @@ export default function Orders({
     );
   }
 
-  const visibleOrders = orders.filter((order) => matchesTab(order, activeTab));
+  const visibleOrders = orders.filter(
+    (order) =>
+      matchesOrderStatusTab(order, activeOrderTab) &&
+      matchesLogisticsTab(order, activeLogisticsTab)
+  );
 
   return (
     <main className="orders-page section">
@@ -281,21 +301,44 @@ export default function Orders({
           </p>
         )}
 
-        <div className="order-tabs">
-          {LOGISTICS_TABS.map((tab) => (
-            <button
-              className={activeTab === tab ? "active" : ""}
-              onClick={() => setActiveTab(tab)}
-              key={tab}
-            >
-              {tab}
-              <span>
-                {tab === "All"
-                  ? orders.length
-                  : orders.filter((order) => matchesTab(order, tab)).length}
-              </span>
-            </button>
-          ))}
+        <div className="order-filter-group">
+          <span className="order-filter-label">Order Status</span>
+          <div className="order-tabs">
+            {ORDER_STATUS_TABS.map((tab) => (
+              <button
+                className={activeOrderTab === tab ? "active" : ""}
+                onClick={() => setActiveOrderTab(tab)}
+                key={`order-${tab}`}
+              >
+                {tab}
+                <span>
+                  {tab === "All"
+                    ? orders.length
+                    : orders.filter((order) => matchesOrderStatusTab(order, tab)).length}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="order-filter-group">
+          <span className="order-filter-label">Logistics Status</span>
+          <div className="order-tabs">
+            {LOGISTICS_TABS.map((tab) => (
+              <button
+                className={activeLogisticsTab === tab ? "active" : ""}
+                onClick={() => setActiveLogisticsTab(tab)}
+                key={`logistics-${tab}`}
+              >
+                {tab}
+                <span>
+                  {tab === "All"
+                    ? orders.length
+                    : orders.filter((order) => matchesLogisticsTab(order, tab)).length}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {visibleOrders.length ? (
@@ -403,8 +446,14 @@ export default function Orders({
         ) : (
           <div className="empty-state">
             <h2>
-              No {activeTab === "All" ? "" : activeTab.toLowerCase()} orders
-              yet.
+              No{" "}
+              {[
+                activeOrderTab !== "All" ? activeOrderTab.toLowerCase() : "",
+                activeLogisticsTab !== "All" ? activeLogisticsTab.toLowerCase() : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}{" "}
+              orders yet.
             </h2>
             <p>Your saved orders will appear here after checkout.</p>
           </div>
