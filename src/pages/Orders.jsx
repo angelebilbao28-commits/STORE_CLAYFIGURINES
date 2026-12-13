@@ -18,6 +18,14 @@ const LOGISTICS_TABS = [
   "Cancelled",
 ];
 
+const displayOrderStatus = (status) => {
+  const s = String(status || "Pending").trim().toLowerCase();
+  if (s === "shipped" || s === "ready for delivery") return "Ready for Delivery";
+  if (s === "delivered" || s === "completed") return "Completed";
+  if (!status) return "Pending";
+  return s.replace(/\b\w/g, (ch) => ch.toUpperCase());
+};
+
 const getOrderLogisticsStatus = (order) => {
   if (String(order?.status || "").trim().toLowerCase() === "cancelled") {
     return "Cancelled";
@@ -116,9 +124,14 @@ export default function Orders({
               <h1>#{selectedOrder.number}</h1>
               <p>Placed {formatOrderDate(selectedOrder.createdAt)}</p>
             </div>
-            <span className={statusClass(detailLogisticsStatus)}>
-              {detailLogisticsStatus}
-            </span>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+              <span className={statusClass(displayOrderStatus(selectedOrder.status))}>
+                Order: {displayOrderStatus(selectedOrder.status)}
+              </span>
+              <span className={statusClass(detailLogisticsStatus)}>
+                Logistics: {detailLogisticsStatus}
+              </span>
+            </div>
           </div>
 
           {String(selectedOrder.status).toLowerCase() === "cancelled" && (
@@ -302,8 +315,14 @@ export default function Orders({
                       <small>Date</small>
                       <b>{formatOrderDate(order.createdAt)}</b>
                     </span>
+                    <span>
+                      <small>Order Status</small>
+                      <span className={statusClass(displayOrderStatus(order.status))}>
+                        {displayOrderStatus(order.status)}
+                      </span>
+                    </span>
                     <span className={statusClass(orderLogisticsStatus)}>
-                      {orderLogisticsStatus}
+                      Logistics: {orderLogisticsStatus}
                     </span>
                   </div>
 

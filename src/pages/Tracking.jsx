@@ -98,6 +98,18 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
 
         <div className="track-meta">
           <div>
+            <span>Order Status</span>
+            <b>
+              {isCancelled
+                ? "Cancelled"
+                : normalizedOrderStatus === "shipped"
+                  ? "Ready for Delivery"
+                  : normalizedOrderStatus === "delivered"
+                    ? "Completed"
+                    : order.status || "Pending"}
+            </b>
+          </div>
+          <div>
             <span>Courier / Shipping Option</span>
             <b>{order.shippingOption || "SPX Express"}</b>
           </div>
