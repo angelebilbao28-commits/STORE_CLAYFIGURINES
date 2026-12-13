@@ -144,10 +144,6 @@ export default function OrderReceipt({ receipt }) {
           <b>{pesosReceipt(receipt.subtotal)}</b>
         </div>
         <div>
-          <span>VAT ({Math.round(vatRate * 100)}% included)</span>
-          <b>{pesosReceipt(taxAmount)}</b>
-        </div>
-        <div>
           <span>Shipping</span>
           <b>{pesosReceipt(receipt.shipping)}</b>
         </div>

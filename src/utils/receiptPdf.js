@@ -310,8 +310,6 @@ export async function downloadReceiptPdf(receipt) {
 
   drawTotalRow("Subtotal", receipt.subtotal, y);
   y += 6.5;
-  drawTotalRow(`VAT (${Math.round(vatRate * 100)}% incl.)`, taxAmount, y);
-  y += 6.5;
   drawTotalRow("Shipping", receipt.shipping, y);
   y += 6.5;
   drawTotalRow("Discount", receipt.discount, y);
