@@ -572,10 +572,6 @@ export default function Checkout({
               <b>{pesos(item.price * item.quantity)}</b>
             </div>
           ))}
-          <div>
-            <span>Included VAT ({Math.round(vatRate * 100)}%)</span>
-            <b>{pesos(Math.round(includedVat))}</b>
-          </div>
           {discount > 0 && (
             <div>
               <span>20% Bulk Discount (3+ items)</span>

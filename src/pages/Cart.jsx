@@ -117,10 +117,6 @@ export default function Cart({ onShop, checkout }) {
             <b>{pesos(subtotal)}</b>
           </div>
           <div>
-            <span>Included VAT ({Math.round(vatRate * 100)}%)</span>
-            <b>{pesos(Math.round(includedVat))}</b>
-          </div>
-          <div>
             <span>Delivery Fee</span>
             <b>From Free (Select at checkout)</b>
           </div>
