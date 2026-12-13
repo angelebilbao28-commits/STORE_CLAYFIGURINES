@@ -94,6 +94,7 @@ export async function apiRequest(path, options = {}) {
     method,
     headers: requestHeaders,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    cache: String(method).toUpperCase() === "GET" ? "no-store" : "default",
   });
 
   // Automatically refresh an expired access token once and retry
