@@ -120,15 +120,6 @@ function Storefront() {
       return;
     }
     void reloadOrders({ silent: false });
-    const onFocus = () => void reloadOrders({ silent: true });
-    window.addEventListener("focus", onFocus);
-    const globalTimer = window.setInterval(() => {
-      void reloadOrders({ silent: true });
-    }, 20000);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      window.clearInterval(globalTimer);
-    };
   }, [customer, reloadOrders]);
 
   // Detect new orders and logistics status changes for customer notifications
@@ -201,10 +192,6 @@ function Storefront() {
     if (!customer) return;
     if (!["orders", "order-detail", "tracking", "profile"].includes(page)) return;
     void reloadOrders({ silent: true });
-    const timer = window.setInterval(() => {
-      void reloadOrders({ silent: true });
-    }, 15000);
-    return () => window.clearInterval(timer);
   }, [customer, page, reloadOrders]);
 
   // Attach resolved product images to order items
