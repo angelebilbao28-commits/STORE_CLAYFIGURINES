@@ -170,7 +170,7 @@ export default function Orders({
                 Order Date <b>{formatOrderDate(selectedOrder.createdAt)}</b>
               </span>
               <span>
-                Courier / Shipping Option <b>{selectedOrder.shippingOption || "Store pickup"}</b>
+                Courier / Shipping Option <b>{selectedOrder.shippingOption || "SPX Express"}</b>
               </span>
               <span>
                 Logistics Status <b>{selectedOrder.logisticsStatus || "Order Placed"}</b>

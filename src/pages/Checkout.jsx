@@ -35,7 +35,7 @@ export default function Checkout({
     deliveryAddress: customer?.savedAddress?.deliveryAddress || "",
     postalCode: customer?.savedAddress?.postalCode || "",
     deliveryInstructions: customer?.savedAddress?.deliveryInstructions || "",
-    shippingOption: "Store pickup",
+    shippingOption: "SPX Express",
     paymentMethod:
       customer?.paymentPreference === "Cash on Delivery" ? "Cash on Delivery" : "GCash",
     paymentReference: "",

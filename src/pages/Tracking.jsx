@@ -99,7 +99,7 @@ export default function Tracking({ order, go, onRefresh, refreshing = false }) {
         <div className="track-meta">
           <div>
             <span>Courier / Shipping Option</span>
-            <b>{order.shippingOption || "Store pickup"}</b>
+            <b>{order.shippingOption || "SPX Express"}</b>
           </div>
           <div>
             <span>Logistics Status</span>
