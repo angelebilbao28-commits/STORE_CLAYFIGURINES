@@ -57,9 +57,13 @@ const matchesLogisticsTab = (order, tab) => {
 const isCancellable = (order) => {
   const s = String(order?.status || "").trim().toLowerCase();
   const log = getOrderLogisticsStatus(order).toLowerCase();
-  if (s === "cancelled" || log === "cancelled" || log === "delivered") return false;
-  if (["picked up by courier", "in transit", "out for delivery"].includes(log)) return false;
-  return s === "pending" || s === "confirmed" || s === "processing";
+  if (s !== "pending") return false;
+  if (
+    ["cancelled", "delivered", "picked up by courier", "in transit", "out for delivery"].includes(log)
+  ) {
+    return false;
+  }
+  return true;
 };
 
 const statusClass = (logisticsStatus) =>
