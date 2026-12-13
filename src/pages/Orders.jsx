@@ -191,7 +191,7 @@ export default function Orders({
               </span>
               <span>
                 Payment Status{" "}
-                <b>{formatPaymentStatus(selectedOrder.paymentStatus)}</b>
+                <b>{formatPaymentStatus(selectedOrder.paymentStatus, selectedOrder)}</b>
               </span>
               {selectedOrder.paymentMethod !== "Cash on Delivery" &&
                 selectedOrder.paymentReference && (
@@ -401,7 +401,7 @@ export default function Orders({
                         <small>Payment</small>
                         <b>
                           {order.paymentMethod} ·{" "}
-                          {formatPaymentStatus(order.paymentStatus)}
+                          {formatPaymentStatus(order.paymentStatus, order)}
                         </b>
                       </span>
                     </div>

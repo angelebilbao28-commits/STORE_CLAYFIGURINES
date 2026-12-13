@@ -11,8 +11,24 @@ const PAYMENT_STATUS_LABELS = {
   refunded: "Refunded",
 };
 
-export function formatPaymentStatus(status) {
+export function formatPaymentStatus(status, order = null) {
   const key = String(status || "unverified").toLowerCase();
+  if (String(order?.paymentMethod || "").toLowerCase() === "cash on delivery") {
+    const orderStatus = String(order?.status || "").toLowerCase();
+    const logStatus = String(order?.logisticsStatus || "").toLowerCase();
+    if (
+      logStatus === "delivered" ||
+      orderStatus === "delivered" ||
+      orderStatus === "completed" ||
+      ["paid", "approved", "verified"].includes(key)
+    ) {
+      return "Paid";
+    }
+    if (orderStatus === "cancelled") {
+      return "Cancelled";
+    }
+    return "Pending Payment";
+  }
   return PAYMENT_STATUS_LABELS[key] || key.replace(/_/g, " ");
 }
 

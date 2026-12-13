@@ -25,7 +25,7 @@ export default function OrderReceipt({ receipt }) {
   const taxAmount = Number(
     receipt.taxAmount ?? ((vatableAmount * vatRate) / (1 + vatRate))
   );
-  const paymentStatusLabel = formatPaymentStatus(receipt.paymentStatus);
+  const paymentStatusLabel = formatPaymentStatus(receipt.paymentStatus, receipt);
   const showPaymentRef =
     receipt.paymentMethod !== "Cash on Delivery" && Boolean(receipt.paymentReference);
   const items = Array.isArray(receipt.items) ? receipt.items : [];
