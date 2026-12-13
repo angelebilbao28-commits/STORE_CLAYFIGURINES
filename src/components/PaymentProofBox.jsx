@@ -3,6 +3,7 @@ import { fetchOrderPaymentProof, uploadOrderPaymentProof } from "../api/orders";
 
 const PAYMENT_STATUS_LABELS = {
   unverified: "Unverified",
+  pending: "Pending Payment",
   pending_verification: "Pending Verification",
   approved: "Paid / Approved",
   paid: "Paid / Approved",
